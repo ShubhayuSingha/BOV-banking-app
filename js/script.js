@@ -49,3 +49,8 @@ function renderEmployeeSubNavbar() {
 
 // Auto-run when DOM loads
 document.addEventListener("DOMContentLoaded", renderEmployeeSubNavbar);
+
+// Wake up the ML microservice in the background as soon as any page loads
+document.addEventListener("DOMContentLoaded", function () {
+  fetch("/api/warmup-ml").catch(() => {});
+});

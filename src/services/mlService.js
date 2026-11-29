@@ -28,8 +28,8 @@ export const getTransactionRiskScore = async ({
         recent_count: Number(recentCount),
         is_verified: Number(isVerified),
       },
-      { timeout: 3000 },
-    ); // 3s strict timeout for real-time banking standard
+      { timeout: 10000 },
+    ); // 10s timeout for real-time banking prediction
 
     return response.data;
   } catch (error) {
@@ -37,4 +37,22 @@ export const getTransactionRiskScore = async ({
     // Explicitly throw so route controller can handle engine outage
     throw new Error("ML_SERVICE_UNAVAILABLE");
   }
+};
+
+let activeWarmupPromise = null;
+
+/**
+ * Wakes up the Python FastAPI ML microservice (allowing up to 65s for Render cold starts).
+ */
+export const warmupMlService = async () => {
+  if (activeWarmupPromise) return activeWarmupPromise;
+
+  activeWarmupPromise = axios
+    .get(`${ML_SERVICE_URL}/health`, { timeout: 65000 })
+    .then((res) => res.data)
+    .finally(() => {
+      activeWarmupPromise = null;
+    });
+
+  return activeWarmupPromise;
 };

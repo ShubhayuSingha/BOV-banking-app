@@ -10,6 +10,7 @@ const customerRoutes = require("./src/routes/customer.routes");
 const employeeRoutes = require("./src/routes/employee.routes");
 const adminRoutes = require("./src/routes/admin.routes");
 const analyticsRoutes = require("./src/routes/analytics.routes");
+const { warmupMlService } = require("./src/services/mlService");
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -37,6 +38,16 @@ app.use("/customer", customerRoutes);
 app.use("/employee", employeeRoutes);
 app.use("/admin", adminRoutes);
 app.use("/api/analytics", analyticsRoutes);
+
+// Background warm-up endpoint for the Render ML microservice
+app.get("/api/warmup-ml", async (req, res) => {
+  try {
+    const data = await warmupMlService();
+    res.status(200).json(data);
+  } catch (error) {
+    res.status(503).json({ status: "warming_or_unavailable" });
+  }
+});
 
 // Start the server
 app.listen(port, () => {
